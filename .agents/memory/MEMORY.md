@@ -1,0 +1,1 @@
+- [ProjectHub AI stack](projecthub-stack.md) — key decisions on auth type, DB schema, route patterns, and TypeScript gotchas

@@ -1,0 +1,658 @@
+ProjectHub AI - Enterprise SaaS Project Management Platform
+Objective
+
+Build a production-ready multi-tenant SaaS project management platform called ProjectHub AI that combines the best aspects of Trello, Asana, Jira, Linear, and Notion into a single unified product.
+
+The application should feel like a real startup product and not a student project.
+
+Focus on:
+
+Excellent user experience
+Clean architecture
+Scalable codebase
+Multi-tenant SaaS design
+Modern UI
+Fast performance
+Mobile responsiveness
+Accessibility
+Real-time collaboration
+Tech Stack
+
+Frontend:
+
+Next.js 15 (App Router)
+TypeScript
+Tailwind CSS
+shadcn/ui
+TanStack Query
+Zustand
+React Hook Form
+Zod
+
+Backend:
+
+FastAPI
+SQLAlchemy
+Alembic
+
+Database:
+
+PostgreSQL
+
+Authentication:
+
+Supabase Auth
+
+Storage:
+
+Supabase Storage
+
+Realtime:
+
+WebSockets
+
+Charts:
+
+Recharts
+
+Deployment:
+
+Vercel
+Supabase
+Product Goals
+
+Allow teams to:
+
+Manage projects
+Manage tasks
+Run agile sprints
+Track bugs
+Collaborate in real time
+Manage goals
+Analyze team performance
+Use AI-powered productivity tools
+Multi-Tenant SaaS Architecture
+
+Each company gets its own isolated workspace.
+
+Examples:
+
+Workspace A:
+
+Projects
+Members
+Tasks
+
+Workspace B:
+
+Projects
+Members
+Tasks
+
+Data must never leak between workspaces.
+
+Implement strict tenant isolation.
+
+User Roles
+
+Workspace Owner
+
+Admin
+
+Project Manager
+
+Developer
+
+Viewer
+
+Role permissions must be enforced throughout the application.
+
+Design Philosophy
+
+Design inspiration:
+
+Linear
+Notion
+Jira
+Asana
+
+Requirements:
+
+Clean layouts
+Excellent spacing
+Minimal clutter
+Soft shadows
+Consistent typography
+Responsive design
+Smooth transitions
+Professional appearance
+
+Avoid:
+
+Overcrowded dashboards
+Excessive gradients
+Flashy animations
+Unnecessary popups
+Navigation Structure
+
+Sidebar:
+
+Dashboard
+
+Projects
+
+Boards
+
+Tasks
+
+Sprints
+
+Goals
+
+Calendar
+
+Team
+
+Reports
+
+Notifications
+
+Settings
+
+Workspace Switcher
+
+Profile Menu
+
+Navigation should be intuitive and require minimal clicks.
+
+Authentication Module
+
+Features:
+
+Signup
+Login
+Logout
+Forgot Password
+Protected Routes
+Session Persistence
+
+Redirect unauthenticated users to login.
+
+Workspace Management
+
+Features:
+
+Create Workspace
+
+Edit Workspace
+
+Delete Workspace
+
+Invite Members
+
+Workspace Switcher
+
+Role Assignment
+
+Member Management
+
+Workspace Settings
+
+Dashboard
+
+Display:
+
+Projects Count
+
+Tasks Count
+
+Sprint Progress
+
+Assigned Tasks
+
+Upcoming Deadlines
+
+Recent Activity
+
+Team Workload
+
+Quick Actions
+
+Dashboard should remain clean and focused.
+
+Projects Module
+
+Create Project
+
+Edit Project
+
+Archive Project
+
+Delete Project
+
+Project Members
+
+Project Timeline
+
+Project Activity
+
+Project Files
+
+Project Settings
+
+Kanban Board
+
+Columns:
+
+Backlog
+
+To Do
+
+In Progress
+
+Review
+
+Done
+
+Features:
+
+Drag and Drop
+
+Task Creation
+
+Task Editing
+
+Labels
+
+Attachments
+
+Comments
+
+Checklists
+
+Assignees
+
+Due Dates
+
+Priority Levels
+
+Board interactions must be smooth and responsive.
+
+Task Management
+
+Each task supports:
+
+Title
+
+Description
+
+Status
+
+Priority
+
+Assignee
+
+Reporter
+
+Labels
+
+Attachments
+
+Subtasks
+
+Dependencies
+
+Comments
+
+Activity History
+
+Time Tracking
+
+Task Detail Drawer
+
+Task detail should open in a side drawer rather than forcing full page navigation.
+
+Sprint Management
+
+Features:
+
+Backlog
+
+Sprint Creation
+
+Sprint Planning
+
+Sprint Board
+
+Sprint Start
+
+Sprint Completion
+
+Story Points
+
+Velocity Tracking
+
+Issue Types:
+
+Epic
+
+Story
+
+Task
+
+Bug
+
+Subtask
+
+Timeline View
+
+Implement Gantt Chart functionality.
+
+Users can:
+
+Track timelines
+
+Adjust schedules
+
+Monitor dependencies
+
+Track project progress
+
+Calendar
+
+Display:
+
+Deadlines
+
+Sprint Dates
+
+Milestones
+
+Task Due Dates
+
+Support drag-and-drop date changes.
+
+Team Collaboration
+
+Features:
+
+Comments
+
+Mentions
+
+File Sharing
+
+Activity Feed
+
+Live Updates
+
+Discussion Threads
+
+Realtime Synchronization
+
+Notification Center
+
+Task Assigned
+
+Task Updated
+
+Comment Mention
+
+Project Invitation
+
+Sprint Started
+
+Sprint Completed
+
+Notifications should be useful and actionable.
+
+Goals Module
+
+Create Goals
+
+Track Progress
+
+Assign Owners
+
+Set Deadlines
+
+Visual Progress Indicators
+
+Goal Analytics
+
+Reports & Analytics
+
+Project Completion Rate
+
+Task Completion Rate
+
+Burn Down Charts
+
+Velocity Charts
+
+Overdue Tasks
+
+Workload Distribution
+
+Sprint Reports
+
+Team Productivity Metrics
+
+Keep reports simple and understandable.
+
+AI Features
+
+AI Task Breakdown
+
+Input:
+Build E-commerce Website
+
+Output:
+Authentication
+Product Catalog
+Shopping Cart
+Payment Integration
+Admin Dashboard
+
+AI Sprint Planning
+
+Suggest sprint structure automatically.
+
+AI Risk Analysis
+
+Detect:
+
+Overdue Tasks
+
+Blocked Tasks
+
+Sprint Risks
+
+Workload Imbalances
+
+AI Meeting Summaries
+
+Generate:
+
+Meeting Summary
+
+Action Items
+
+Deadlines
+
+Decisions
+
+GitHub Integration
+
+Connect GitHub repositories.
+
+Display:
+
+Commits
+
+Pull Requests
+
+Issues
+
+Deployment Status
+
+Link commits to tasks.
+
+Example:
+
+TASK-101
+
+Commit:
+Fix authentication bug TASK-101
+
+Automatically connect both.
+
+Workspace Settings
+
+General Settings
+
+Members
+
+Roles
+
+Integrations
+
+Storage
+
+Billing
+
+Subscription
+
+Security
+
+Audit Logs
+
+API Keys
+
+Subscription System
+
+Plans:
+
+Free
+
+Pro
+
+Enterprise
+
+Track:
+
+Projects
+
+Users
+
+Storage
+
+AI Usage
+
+Prepare architecture for future Stripe integration.
+
+Database Schema
+
+Core Tables:
+
+users
+
+workspaces
+
+workspace_members
+
+projects
+
+project_members
+
+tasks
+
+task_comments
+
+task_attachments
+
+task_labels
+
+sprints
+
+epics
+
+goals
+
+notifications
+
+activity_logs
+
+subscriptions
+
+integrations
+
+audit_logs
+
+All entities must support tenant isolation.
+
+Security Requirements
+
+JWT Authentication
+
+Role-Based Access Control
+
+Tenant Isolation
+
+Input Validation
+
+Rate Limiting
+
+Secure APIs
+
+Audit Logging
+
+Protected Routes
+
+UI/UX Requirements
+
+Every button must work.
+
+Every form must validate correctly.
+
+Every action must provide user feedback.
+
+Provide:
+
+Loading States
+
+Skeleton Screens
+
+Success Messages
+
+Error Messages
+
+Empty States
+
+Confirmation Dialogs
+
+Responsive Design
+
+Dark Mode Support
+
+Avoid dead buttons and placeholder functionality.
+
+Code Quality Requirements
+
+Use clean architecture.
+
+Use reusable components.
+
+Use feature-based folder structure.
+
+Use TypeScript everywhere.
+
+Use proper error handling.
+
+Use API abstraction layers.
+
+Use scalable state management.
+
+Follow production-grade engineering practices.
+
+The final product should feel like a commercial SaaS platform that combines Trello, Asana, Jira, Linear, and Notion while remaining simple, fast, intuitive, and visually clean.

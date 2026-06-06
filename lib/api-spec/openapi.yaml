@@ -1,22 +1,41 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ProjectHub AI API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: workspaces
+    description: Workspace management
+  - name: projects
+    description: Project management
+  - name: tasks
+    description: Task management
+  - name: sprints
+    description: Sprint management
+  - name: goals
+    description: Goals management
+  - name: members
+    description: Team member management
+  - name: comments
+    description: Comment management
+  - name: notifications
+    description: Notification management
+  - name: dashboard
+    description: Dashboard analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +43,1130 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      operationId: getCurrentAuthUser
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthState"
+
+  /workspaces:
+    get:
+      operationId: listWorkspaces
+      tags: [workspaces]
+      summary: List workspaces for the current user
+      responses:
+        "200":
+          description: List of workspaces
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workspace"
+    post:
+      operationId: createWorkspace
+      tags: [workspaces]
+      summary: Create a new workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceInput"
+      responses:
+        "201":
+          description: Created workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+
+  /workspaces/{workspaceId}:
+    get:
+      operationId: getWorkspace
+      tags: [workspaces]
+      summary: Get a workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+    patch:
+      operationId: updateWorkspace
+      tags: [workspaces]
+      summary: Update a workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceUpdate"
+      responses:
+        "200":
+          description: Updated workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+    delete:
+      operationId: deleteWorkspace
+      tags: [workspaces]
+      summary: Delete a workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /workspaces/{workspaceId}/members:
+    get:
+      operationId: listWorkspaceMembers
+      tags: [members]
+      summary: List workspace members
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkspaceMember"
+    post:
+      operationId: inviteWorkspaceMember
+      tags: [members]
+      summary: Invite a member to the workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberInvite"
+      responses:
+        "201":
+          description: Invited member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceMember"
+
+  /workspaces/{workspaceId}/members/{memberId}:
+    patch:
+      operationId: updateWorkspaceMember
+      tags: [members]
+      summary: Update member role
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: memberId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberRoleUpdate"
+      responses:
+        "200":
+          description: Updated member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceMember"
+    delete:
+      operationId: removeWorkspaceMember
+      tags: [members]
+      summary: Remove a member from workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: memberId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removed
+
+  /workspaces/{workspaceId}/projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List projects in a workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a project
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "201":
+          description: Created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /workspaces/{workspaceId}/projects/{projectId}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get a project
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+    patch:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update a project
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectUpdate"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+    delete:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Delete a project
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /workspaces/{workspaceId}/tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List tasks in a workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a task
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /workspaces/{workspaceId}/tasks/{taskId}:
+    get:
+      operationId: getTask
+      tags: [tasks]
+      summary: Get a task
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /workspaces/{workspaceId}/tasks/{taskId}/comments:
+    get:
+      operationId: listTaskComments
+      tags: [comments]
+      summary: List comments on a task
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comment"
+    post:
+      operationId: createTaskComment
+      tags: [comments]
+      summary: Create a comment on a task
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentInput"
+      responses:
+        "201":
+          description: Created comment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+
+  /workspaces/{workspaceId}/sprints:
+    get:
+      operationId: listSprints
+      tags: [sprints]
+      summary: List sprints in a workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of sprints
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sprint"
+    post:
+      operationId: createSprint
+      tags: [sprints]
+      summary: Create a sprint
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SprintInput"
+      responses:
+        "201":
+          description: Created sprint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sprint"
+
+  /workspaces/{workspaceId}/sprints/{sprintId}:
+    patch:
+      operationId: updateSprint
+      tags: [sprints]
+      summary: Update a sprint
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: sprintId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SprintUpdate"
+      responses:
+        "200":
+          description: Updated sprint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sprint"
+    delete:
+      operationId: deleteSprint
+      tags: [sprints]
+      summary: Delete a sprint
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: sprintId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /workspaces/{workspaceId}/goals:
+    get:
+      operationId: listGoals
+      tags: [goals]
+      summary: List goals in a workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Goal"
+    post:
+      operationId: createGoal
+      tags: [goals]
+      summary: Create a goal
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalInput"
+      responses:
+        "201":
+          description: Created goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+
+  /workspaces/{workspaceId}/goals/{goalId}:
+    patch:
+      operationId: updateGoal
+      tags: [goals]
+      summary: Update a goal
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: goalId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalUpdate"
+      responses:
+        "200":
+          description: Updated goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+    delete:
+      operationId: deleteGoal
+      tags: [goals]
+      summary: Delete a goal
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: goalId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /workspaces/{workspaceId}/notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications for current user in workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /workspaces/{workspaceId}/notifications/{notificationId}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: notificationId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Updated notification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /workspaces/{workspaceId}/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics for a workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /workspaces/{workspaceId}/activity:
+    get:
+      operationId: listActivity
+      tags: [dashboard]
+      summary: List recent activity in workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /workspaces/{workspaceId}/burndown:
+    get:
+      operationId: getBurndown
+      tags: [dashboard]
+      summary: Get burndown chart data
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Burndown data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BurndownPoint"
+
+  /ai/task-breakdown:
+    post:
+      operationId: aiTaskBreakdown
+      tags: [tasks]
+      summary: AI-powered task breakdown
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiBreakdownInput"
+      responses:
+        "200":
+          description: Breakdown result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiBreakdownResult"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    AuthState:
+      type: object
+      required: [isAuthenticated]
+      properties:
+        isAuthenticated:
+          type: boolean
+        user:
+          nullable: true
+          type: object
+          properties:
+            id: { type: string }
+            username: { type: ["string", "null"] }
+            firstName: { type: ["string", "null"] }
+            lastName: { type: ["string", "null"] }
+            profileImageUrl: { type: ["string", "null"] }
+            email: { type: ["string", "null"] }
+
+    Workspace:
+      type: object
+      required: [id, name, slug, ownerId, plan, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        logoUrl: { type: ["string", "null"] }
+        ownerId: { type: string }
+        plan: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    WorkspaceInput:
+      type: object
+      required: [name, slug]
+      properties:
+        name: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        description: { type: string }
+
+    WorkspaceUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        logoUrl: { type: string }
+
+    WorkspaceMember:
+      type: object
+      required: [id, workspaceId, userId, role, createdAt]
+      properties:
+        id: { type: integer }
+        workspaceId: { type: integer }
+        userId: { type: string }
+        role: { type: string }
+        username: { type: ["string", "null"] }
+        firstName: { type: ["string", "null"] }
+        lastName: { type: ["string", "null"] }
+        profileImageUrl: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    MemberInvite:
+      type: object
+      required: [userId, role]
+      properties:
+        userId: { type: string }
+        role: { type: string }
+
+    MemberRoleUpdate:
+      type: object
+      required: [role]
+      properties:
+        role: { type: string }
+
+    Project:
+      type: object
+      required: [id, workspaceId, name, status, createdAt]
+      properties:
+        id: { type: integer }
+        workspaceId: { type: integer }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        status: { type: string }
+        color: { type: ["string", "null"] }
+        icon: { type: ["string", "null"] }
+        startDate: { type: ["string", "null"] }
+        endDate: { type: ["string", "null"] }
+        ownerId: { type: ["string", "null"] }
+        taskCount: { type: integer }
+        completedTaskCount: { type: integer }
+        memberCount: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    ProjectInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        description: { type: string }
+        color: { type: string }
+        icon: { type: string }
+        startDate: { type: string }
+        endDate: { type: string }
+
+    ProjectUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        status: { type: string }
+        color: { type: string }
+        icon: { type: string }
+        startDate: { type: string }
+        endDate: { type: string }
+
+    Task:
+      type: object
+      required: [id, workspaceId, title, status, priority, type, position, createdAt]
+      properties:
+        id: { type: integer }
+        workspaceId: { type: integer }
+        projectId: { type: ["integer", "null"] }
+        sprintId: { type: ["integer", "null"] }
+        parentTaskId: { type: ["integer", "null"] }
+        title: { type: string }
+        description: { type: ["string", "null"] }
+        status: { type: string }
+        priority: { type: string }
+        type: { type: string }
+        assigneeId: { type: ["string", "null"] }
+        reporterId: { type: ["string", "null"] }
+        assigneeName: { type: ["string", "null"] }
+        assigneeAvatarUrl: { type: ["string", "null"] }
+        storyPoints: { type: ["integer", "null"] }
+        dueDate: { type: ["string", "null"] }
+        labels:
+          type: array
+          items: { type: string }
+        position: { type: integer }
+        commentCount: { type: integer }
+        subtaskCount: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    TaskInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        status: { type: string }
+        priority: { type: string }
+        type: { type: string }
+        projectId: { type: integer }
+        sprintId: { type: integer }
+        parentTaskId: { type: integer }
+        assigneeId: { type: string }
+        storyPoints: { type: integer }
+        dueDate: { type: string }
+        labels:
+          type: array
+          items: { type: string }
+
+    TaskUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        status: { type: string }
+        priority: { type: string }
+        type: { type: string }
+        projectId: { type: integer }
+        sprintId: { type: integer }
+        assigneeId: { type: string }
+        storyPoints: { type: integer }
+        dueDate: { type: string }
+        labels:
+          type: array
+          items: { type: string }
+        position: { type: integer }
+
+    Comment:
+      type: object
+      required: [id, taskId, authorId, content, createdAt]
+      properties:
+        id: { type: integer }
+        taskId: { type: integer }
+        authorId: { type: string }
+        authorName: { type: ["string", "null"] }
+        authorAvatarUrl: { type: ["string", "null"] }
+        content: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    CommentInput:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string, minLength: 1 }
+
+    Sprint:
+      type: object
+      required: [id, workspaceId, name, status, createdAt]
+      properties:
+        id: { type: integer }
+        workspaceId: { type: integer }
+        projectId: { type: ["integer", "null"] }
+        name: { type: string }
+        goal: { type: ["string", "null"] }
+        status: { type: string }
+        startDate: { type: ["string", "null"] }
+        endDate: { type: ["string", "null"] }
+        totalPoints: { type: integer }
+        completedPoints: { type: integer }
+        taskCount: { type: integer }
+        completedTaskCount: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    SprintInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        goal: { type: string }
+        projectId: { type: integer }
+        startDate: { type: string }
+        endDate: { type: string }
+
+    SprintUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        goal: { type: string }
+        status: { type: string }
+        startDate: { type: string }
+        endDate: { type: string }
+
+    Goal:
+      type: object
+      required: [id, workspaceId, title, status, progress, createdAt]
+      properties:
+        id: { type: integer }
+        workspaceId: { type: integer }
+        title: { type: string }
+        description: { type: ["string", "null"] }
+        status: { type: string }
+        progress: { type: integer }
+        ownerId: { type: ["string", "null"] }
+        ownerName: { type: ["string", "null"] }
+        dueDate: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    GoalInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        dueDate: { type: string }
+        ownerId: { type: string }
+
+    GoalUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        status: { type: string }
+        progress: { type: integer }
+        dueDate: { type: string }
+        ownerId: { type: string }
+
+    Notification:
+      type: object
+      required: [id, userId, type, message, isRead, createdAt]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        workspaceId: { type: ["integer", "null"] }
+        type: { type: string }
+        message: { type: string }
+        isRead: { type: boolean }
+        taskId: { type: ["integer", "null"] }
+        projectId: { type: ["integer", "null"] }
+        createdAt: { type: string }
+
+    DashboardStats:
+      type: object
+      required: [projectCount, taskCount, completedTaskCount, activeSprints, overdueTaskCount, myTaskCount, teamMemberCount]
+      properties:
+        projectCount: { type: integer }
+        taskCount: { type: integer }
+        completedTaskCount: { type: integer }
+        activeSprints: { type: integer }
+        overdueTaskCount: { type: integer }
+        myTaskCount: { type: integer }
+        teamMemberCount: { type: integer }
+        tasksByStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusCount"
+        tasksByPriority:
+          type: array
+          items:
+            $ref: "#/components/schemas/PriorityCount"
+        sprintProgress:
+          type: array
+          items:
+            $ref: "#/components/schemas/SprintProgress"
+
+    StatusCount:
+      type: object
+      required: [status, count]
+      properties:
+        status: { type: string }
+        count: { type: integer }
+
+    PriorityCount:
+      type: object
+      required: [priority, count]
+      properties:
+        priority: { type: string }
+        count: { type: integer }
+
+    SprintProgress:
+      type: object
+      required: [sprintId, name, totalPoints, completedPoints]
+      properties:
+        sprintId: { type: integer }
+        name: { type: string }
+        totalPoints: { type: integer }
+        completedPoints: { type: integer }
+
+    ActivityItem:
+      type: object
+      required: [id, type, message, createdAt]
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        message: { type: string }
+        actorId: { type: ["string", "null"] }
+        actorName: { type: ["string", "null"] }
+        actorAvatarUrl: { type: ["string", "null"] }
+        taskId: { type: ["integer", "null"] }
+        projectId: { type: ["integer", "null"] }
+        createdAt: { type: string }
+
+    BurndownPoint:
+      type: object
+      required: [date, remaining, ideal]
+      properties:
+        date: { type: string }
+        remaining: { type: integer }
+        ideal: { type: integer }
+
+    AiBreakdownInput:
+      type: object
+      required: [description]
+      properties:
+        description: { type: string, minLength: 1 }
+        projectId: { type: integer }
+
+    AiBreakdownResult:
+      type: object
+      required: [tasks]
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiTaskSuggestion"
+
+    AiTaskSuggestion:
+      type: object
+      required: [title, type, priority]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        type: { type: string }
+        priority: { type: string }
